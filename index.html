@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5cab">
+<title>Výkaz práce</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 17px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b1b; background: #f2f4f7; }
+  header { position: sticky; top: 0; z-index: 5; background: #0b5cab; color: #fff; display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 56px; }
+  header h1 { flex: 1; margin: 0; font-size: 19px; font-weight: 600; }
+  main { padding: 12px 12px 110px; max-width: 640px; margin: 0 auto; }
+  section[hidden] { display: none; }
+  button, input, select, textarea { font: inherit; font-size: 17px; }
+  button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 10px; background: #0b5cab; color: #fff; cursor: pointer; }
+  button.sek { background: #e3e8ef; color: #1b1b1b; }
+  button.nebezpeci { background: #b3261e; }
+  header button { background: rgba(255,255,255,.18); min-height: 44px; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  input, select, textarea { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #98a2b3; border-radius: 10px; background: #fff; color: inherit; }
+  textarea { min-height: 96px; }
+  #f-spz { text-transform: uppercase; }
+  .radek { display: flex; gap: 10px; }
+  .radek > div { flex: 1; min-width: 0; }
+  .chyba { color: #b3261e; font-size: 15px; min-height: 0; margin-top: 3px; }
+  .akce { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .akce button { flex: 1 1 140px; }
+  .mesic { display: flex; align-items: center; gap: 8px; }
+  .mesic strong { flex: 1; text-align: center; font-size: 19px; text-transform: capitalize; }
+  .mesic button { width: 52px; padding: 0; }
+  .souhrn { display: flex; gap: 10px; margin: 12px 0; }
+  .souhrn div { flex: 1; background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .souhrn b { display: block; font-size: 24px; }
+  .zaznam { background: #fff; border-radius: 12px; padding: 10px 12px; margin: 8px 0; box-shadow: 0 1px 2px rgba(0,0,0,.12); cursor: pointer; display: flex; gap: 10px; }
+  .zaznam .den { min-width: 58px; font-weight: 700; }
+  .zaznam .den small { display: block; font-weight: 400; color: #555; }
+  .zaznam .telo { flex: 1; min-width: 0; }
+  .zaznam .hod { font-weight: 700; white-space: nowrap; }
+  .zaznam .popis { color: #444; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zaznam.vikend { background: #e9ecf0; }
+  .stitek { display: inline-block; font-size: 13px; background: #dbe7f6; color: #0b3d75; border-radius: 6px; padding: 1px 7px; margin-left: 4px; }
+  .stitek.spz { background: #fff1c2; color: #5c4300; }
+  .prazdno { text-align: center; color: #555; padding: 30px 10px; }
+  .fab { position: fixed; right: 16px; bottom: 16px; min-height: 58px; padding: 0 22px; border-radius: 29px; box-shadow: 0 3px 10px rgba(0,0,0,.35); font-weight: 600; }
+  .info { font-size: 15px; color: #444; margin: 8px 0; }
+  .varovani { background: #fff4d6; border: 1px solid #e0b43a; border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 15px; }
+  pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+  #chyba-globalni { background: #b3261e; color: #fff; padding: 10px 12px; font-size: 15px; display: flex; gap: 10px; align-items: center; }
+  #chyba-globalni[hidden] { display: none; }
+  #chyba-globalni span { flex: 1; word-break: break-word; }
+  #chyba-globalni button { min-height: 40px; background: rgba(255,255,255,.25); }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #1b1b1b; color: #fff; padding: 12px 20px; border-radius: 24px; z-index: 20; box-shadow: 0 3px 10px rgba(0,0,0,.4); max-width: 90%; text-align: center; }
+  #toast[hidden] { display: none; }
+  .ok { background: #e3f4e6; border: 1px solid #5aa469; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+  .zle { background: #fde7e5; border: 1px solid #b3261e; border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 15px; }
+  #x-json { font: 12px/1.3 monospace; min-height: 180px; }
+  a.tlacitko { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 10px; background: #e3e8ef; color: #1b1b1b; text-decoration: none; flex: 1 1 140px; text-align: center; }
+  h2.podnadpis { font-size: 18px; margin: 28px 0 4px; padding-top: 14px; border-top: 1px solid #c9d0da; }
+  .akce button { overflow-wrap: anywhere; }
+  footer { max-width: 640px; margin: 0 auto; padding: 0 12px 100px; }
+</style>
+</head>
+<body>
+<div id="chyba-globalni" hidden role="alert"><span id="chyba-text"></span><button type="button" id="chyba-zavri">Zavřít</button></div>
+<div id="toast" role="status" hidden></div>
+<header>
+  <h1 id="nadpis">Výkaz práce</h1>
+  <button id="b-export" type="button" hidden>Exportovat</button>
+  <button id="b-nast" type="button" hidden aria-label="Nastavení">⚙</button>
+</header>
+<main>
+  <div id="varovani" class="varovani" hidden></div>
+
+  <section id="v-uvod" hidden>
+    <p>Vítejte. Zadejte své jméno, aby se záznamy dalo po exportu přiřadit v počítači. Jméno zůstane jen v tomto telefonu.</p>
+    <label for="u-jmeno">Jméno</label>
+    <input id="u-jmeno" autocomplete="given-name" autocapitalize="words">
+    <label for="u-prijmeni">Příjmení</label>
+    <input id="u-prijmeni" autocomplete="family-name" autocapitalize="words">
+    <div class="chyba" id="u-chyba"></div>
+    <div class="akce"><button id="u-uloz" type="button">Uložit a pokračovat</button></div>
+  </section>
+
+  <section id="v-seznam" hidden>
+    <div class="mesic">
+      <button id="m-pred" class="sek" type="button" aria-label="Předchozí měsíc">◀</button>
+      <strong id="m-nazev"></strong>
+      <button id="m-dal" class="sek" type="button" aria-label="Další měsíc">▶</button>
+    </div>
+    <div class="souhrn">
+      <div>Celkem hodin<b id="s-hodin">0:00</b></div>
+      <div>Celkem km<b id="s-km">0</b></div>
+    </div>
+    <div id="s-export" class="info"></div>
+    <div id="s-seznam"></div>
+    <button id="b-novy" class="fab" type="button">+ Nový záznam</button>
+  </section>
+
+  <section id="v-form" hidden>
+    <label for="f-datum">Datum</label>
+    <input id="f-datum" type="date">
+    <div class="chyba" id="e-datum"></div>
+
+    <label for="f-typ">Typ</label>
+    <select id="f-typ">
+      <option value="prace">Práce</option>
+      <option value="dovolena">Dovolená</option>
+      <option value="nemoc">Nemoc</option>
+      <option value="svatek">Svátek</option>
+    </select>
+
+    <div id="f-casy">
+      <div class="radek">
+        <div><label for="f-od">Příchod</label><input id="f-od" type="time"></div>
+        <div><label for="f-do">Odchod</label><input id="f-do" type="time"></div>
+      </div>
+      <div class="chyba" id="e-cas"></div>
+      <label for="f-prestavka">Přestávka (min)</label>
+      <input id="f-prestavka" type="number" inputmode="numeric" min="0" max="600" step="1">
+      <div class="chyba" id="e-prestavka"></div>
+    </div>
+
+    <label for="f-projekt">Projekt</label>
+    <input id="f-projekt" list="projekty" autocomplete="off" maxlength="100">
+    <datalist id="projekty"></datalist>
+    <div class="chyba" id="e-projekt"></div>
+
+    <label for="f-spz">SPZ opravovaného auta (nepovinné)</label>
+    <input id="f-spz" list="spzky" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="např. 1AB 2345">
+    <datalist id="spzky"></datalist>
+    <div class="chyba" id="e-spz"></div>
+
+    <label for="f-km">Km</label>
+    <input id="f-km" type="number" inputmode="numeric" min="0" step="1">
+    <div class="chyba" id="e-km"></div>
+
+    <label for="f-popis">Popis</label>
+    <textarea id="f-popis" maxlength="2000"></textarea>
+    <div class="chyba" id="e-popis"></div>
+
+    <div class="akce">
+      <button id="f-uloz" type="button">Uložit</button>
+      <button id="f-dalsi" class="sek" type="button">Uložit a přidat další</button>
+      <button id="f-smaz" class="nebezpeci" type="button" hidden>Smazat</button>
+      <button id="f-zpet" class="sek" type="button">Zpět</button>
+    </div>
+  </section>
+
+  <section id="v-nast" hidden>
+    <label for="n-jmeno">Jméno</label>
+    <input id="n-jmeno" autocapitalize="words">
+    <label for="n-prijmeni">Příjmení</label>
+    <input id="n-prijmeni" autocapitalize="words">
+    <div class="chyba" id="n-chyba"></div>
+    <div class="akce">
+      <button id="n-uloz" type="button">Uložit jméno</button>
+      <button id="n-zpet" class="sek" type="button">Zpět</button>
+    </div>
+    <p class="info" id="n-info"></p>
+
+    <h2 class="podnadpis">Nastavení cloudu</h2>
+    <p class="info">Je-li cloud nastaven, po klepnutí na „Exportovat“ se záznamy samy odešlou do počítače přes internet. Adresu a klíč vám dá správce, nejlépe v jednom odkazu.</p>
+    <label for="c-url">Adresa webové aplikace</label>
+    <input id="c-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="c-klic">Klíč</label>
+    <input id="c-klic" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="chyba" id="c-chyba"></div>
+    <div id="c-vysledek" class="info"></div>
+    <div class="akce">
+      <button id="c-uloz" type="button">Uložit nastavení cloudu</button>
+      <button id="c-test" class="sek" type="button">Otestovat spojení</button>
+    </div>
+    <div class="akce">
+      <button id="c-odeslat" type="button" hidden>Odeslat čekající</button>
+      <button id="c-smaz" class="sek" type="button">Smazat nastavení cloudu</button>
+    </div>
+    <p class="info" id="c-stav"></p>
+
+    <div class="akce"><button id="n-smaz" class="nebezpeci" type="button">Smazat všechna data v telefonu</button></div>
+    <p class="info">Před smazáním doporučujeme data exportovat. Smazání nelze vrátit zpět.</p>
+  </section>
+
+  <section id="v-export" hidden>
+    <div id="x-stav" class="ok"></div>
+    <p class="info" id="x-cloud-info"></p>
+    <div class="akce"><button id="x-odeslat" type="button" hidden>Odeslat čekající</button></div>
+    <div id="x-obsah">
+      <p class="info" id="x-zaloha">Záložní možnosti pro případ, že odeslání do cloudu nepracuje nebo cloud nemáte nastavený:</p>
+      <label for="x-json">Obsah exportu (JSON)</label>
+      <textarea id="x-json" readonly rows="10"></textarea>
+      <div id="x-vysledek" class="info"></div>
+      <div class="akce">
+        <button id="x-kopirovat" type="button">Kopírovat do schránky</button>
+        <button id="x-sdilet" type="button">Sdílet / uložit soubor</button>
+        <button id="x-text" class="sek" type="button" hidden>Sdílet jako text</button>
+      </div>
+      <div class="akce">
+        <a id="x-mail" class="tlacitko" href="#">Poslat e-mailem</a>
+        <a id="x-odkaz" class="tlacitko" href="#" download="zaznamy.json">Stáhnout soubor</a>
+      </div>
+      <p class="info" id="x-mail-pozn"></p>
+      <p class="info">Když se soubor nestáhne, klepněte na „Kopírovat do schránky“ a text vložte do e-mailu nebo zprávy. V počítači ho program vloží tlačítkem „Vložit ze schránky“. Odkaz „Stáhnout soubor“ lze také podržet prstem a zvolit uložení. Stažené soubory najdete v aplikaci Soubory &gt; Stažené.</p>
+    </div>
+    <div class="akce"><button id="x-zpet" class="sek" type="button">Zpět</button></div>
+  </section>
+
+  <pre id="selftest" hidden></pre>
+  <pre id="ukazkovy-export" hidden></pre>
+</main>
+<footer><p id="diagnostika" class="info"></p></footer>
+
+<script>
+// Globální zachytávání chyb: je první, aby každá chyba byla vidět na stránce.
+(function () {
+  function ukaz(t) {
+    try {
+      var b = document.getElementById("chyba-globalni"), s = document.getElementById("chyba-text");
+      if (b && s) { s.textContent = "Došlo k chybě: " + t; b.hidden = false; }
+      else { document.title = "CHYBA: " + t; }
+    } catch (e) { /* nic */ }
+  }
+  window.ukazChybu = ukaz;
+  window.onerror = function (msg, src, radek) { ukaz(msg + " (řádek " + radek + ")"); return false; };
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e && e.reason; ukaz("neošetřená chyba: " + (r && r.message ? r.message : r));
+  });
+})();
+</script>
+<script>
+"use strict";
+
+// ==== LOGIKA ====
+// Čisté funkce bez DOM a bez úložiště. Testují se samostatně (samotest ?selftest=1, případně node).
+const Logika = (function () {
+  const TYPY = ["prace", "dovolena", "nemoc", "svatek"];
+  const TYPY_NAZEV = { prace: "Práce", dovolena: "Dovolená", nemoc: "Nemoc", svatek: "Svátek" };
+  const VYCHOZI_PRESTAVKA = 30;
+  const MAX_SPZ = 15;
+  const MESICE = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
+  const DNY_KRATKE = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
+
+  function jeCele(x) { return typeof x === "number" && isFinite(x) && Math.floor(x) === x; }
+  function dvou(n) { return (n < 10 ? "0" : "") + n; }
+
+  // "7:30" / "07:30" -> minuty od půlnoci; prázdné -> null; chybné -> NaN
+  function parseCas(t) {
+    if (t === null || t === undefined) return null;
+    t = String(t).trim();
+    if (t === "") return null;
+    const m = /^(\d{1,2}):(\d{2})$/.exec(t);
+    if (!m) return NaN;
+    const h = +m[1], mi = +m[2];
+    if (h > 23 || mi > 59) return NaN;
+    return h * 60 + mi;
+  }
+
+  function formatHodin(min) {
+    min = Math.max(0, Math.round(min || 0));
+    return Math.floor(min / 60) + ":" + dvou(min % 60);
+  }
+
+  function platneDatum(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return false;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
+  }
+
+  function datumIso(d) { return d.getFullYear() + "-" + dvou(d.getMonth() + 1) + "-" + dvou(d.getDate()); }
+
+  function denTydne(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    return DNY_KRATKE[new Date(+m[1], +m[2] - 1, +m[3]).getDay()];
+  }
+
+  // Minuty jednoho záznamu: práce = do - od - přestávka, dovolená/nemoc = 8:00, svátek = 0.
+  function minutyZaznamu(z) {
+    if (z.typ === "dovolena" || z.typ === "nemoc") return 480;
+    if (z.typ !== "prace") return 0;
+    const od = parseCas(z.od), do_ = parseCas(z.do);
+    if (od === null || do_ === null || isNaN(od) || isNaN(do_)) return 0;
+    return Math.max(0, do_ - od - (+z.prestavka || 0));
+  }
+
+  // Minuty jednoho dne stejně jako desktop (sluzby.souhrn_mesice): práce = nejdřívější příchod až nejpozdější
+  // odchod minus nejdelší zadaná přestávka. Bez práce dovolená/nemoc = 8:00.
+  function minutyDne(zaznamy) {
+    const prace = zaznamy.filter(z => z.typ === "prace" && z.od && z.do);
+    if (prace.length) {
+      const od = Math.min.apply(null, prace.map(z => parseCas(z.od)));
+      const do_ = Math.max.apply(null, prace.map(z => parseCas(z.do)));
+      const zadane = prace.map(z => z.prestavka).filter(p => p !== null && p !== undefined && p !== "").map(Number);
+      const pr = zadane.length ? Math.max.apply(null, zadane) : ((do_ - od) > 360 ? VYCHOZI_PRESTAVKA : 0);
+      return Math.max(0, do_ - od - pr);
+    }
+    if (zaznamy.some(z => z.typ === "dovolena" || z.typ === "nemoc") && !zaznamy.some(z => z.typ === "svatek")) return 480;
+    return 0;
+  }
+
+  function zaznamyMesice(zaznamy, rok, mesic) {
+    const pred = rok + "-" + dvou(mesic) + "-";
+    return zaznamy.filter(z => z.datum.indexOf(pred) === 0)
+      .sort((a, b) => (a.datum + (a.od || "")).localeCompare(b.datum + (b.od || "")));
+  }
+
+  function souhrnMesice(zaznamy, rok, mesic) {
+    const z = zaznamyMesice(zaznamy, rok, mesic);
+    const dny = {};
+    z.forEach(e => { (dny[e.datum] = dny[e.datum] || []).push(e); });
+    let minuty = 0;
+    Object.keys(dny).forEach(d => { minuty += minutyDne(dny[d]); });
+    const km = z.filter(e => e.typ === "prace").reduce((s, e) => s + (+e.km || 0), 0);
+    return { minuty: minuty, hodiny: formatHodin(minuty), km: km, dnu: Object.keys(dny).length };
+  }
+
+  // SPZ opravovaného auta: velká písmena, sloučené mezery; prázdné = bez SPZ.
+  function normalizujSpz(s) {
+    return String(s === null || s === undefined ? "" : s).replace(/\s+/g, " ").trim().toUpperCase();
+  }
+
+  // Vrací pole chyb {pole, text}; prázdné pole = záznam je v pořádku.
+  function validujZaznam(z) {
+    const ch = [];
+    if (!platneDatum(z.datum)) ch.push({ pole: "datum", text: "Zadejte platné datum." });
+    if (TYPY.indexOf(z.typ) < 0) ch.push({ pole: "typ", text: "Neznámý typ záznamu." });
+    const od = parseCas(z.od), do_ = parseCas(z.do);
+    if (z.typ === "prace") {
+      if (od === null || do_ === null) ch.push({ pole: "cas", text: "U práce vyplňte příchod i odchod." });
+      else if (isNaN(od) || isNaN(do_)) ch.push({ pole: "cas", text: "Čas zadejte ve tvaru HH:MM." });
+      else if (do_ <= od) ch.push({ pole: "cas", text: "Odchod musí být později než příchod." });
+      const p = z.prestavka;
+      if (!(jeCele(p) && p >= 0 && p <= 600)) ch.push({ pole: "prestavka", text: "Přestávka musí být celé číslo 0 až 600 minut." });
+      else if (od !== null && do_ !== null && !isNaN(od) && !isNaN(do_) && do_ > od && p >= do_ - od) {
+        ch.push({ pole: "prestavka", text: "Přestávka musí být kratší než odpracovaná doba." });
+      }
+    }
+    if (z.km !== null && z.km !== undefined && !(jeCele(z.km) && z.km >= 0)) ch.push({ pole: "km", text: "Km musí být celé číslo, nejméně 0." });
+    const spz = normalizujSpz(z.spz);
+    if (spz.length > MAX_SPZ) ch.push({ pole: "spz", text: "SPZ může mít nejvýše " + MAX_SPZ + " znaků." });
+    else if (/[^0-9A-Z\u00C0-\u024F \/-]/.test(spz)) ch.push({ pole: "spz", text: "SPZ smí obsahovat jen písmena, číslice, mezeru, pomlčku a lomítko." });
+    if (String(z.projekt || "").length > 100) ch.push({ pole: "projekt", text: "Projekt může mít nejvýše 100 znaků." });
+    if (String(z.popis || "").length > 2000) ch.push({ pole: "popis", text: "Popis může mít nejvýše 2000 znaků." });
+    return ch;
+  }
+
+  function slug(t) {
+    const s = String(t || "");
+    return (typeof s.normalize === "function" ? s.normalize("NFKD") : s).replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, "-").replace(/[^A-Za-z0-9_-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  }
+
+  function nazevSouboru(osoba, datum) {
+    return "zaznamy-" + (slug(osoba.prijmeni) || "osoba") + "-" + (slug(osoba.jmeno) || "osoba") + "-" + datumIso(datum) + ".json";
+  }
+
+  function isoSOffsetem(d) {
+    const o = -d.getTimezoneOffset(), z = o >= 0 ? "+" : "-";
+    return datumIso(d) + "T" + dvou(d.getHours()) + ":" + dvou(d.getMinutes()) + ":" + dvou(d.getSeconds()) +
+      z + dvou(Math.floor(Math.abs(o) / 60)) + ":" + dvou(Math.abs(o) % 60);
+  }
+
+  // Objekt exportu podle schématu vykaz-mobil, verze 1. Vnitřní pole (např. zmeneno) se nevyvážejí.
+  // Pole spz je volitelné, starší desktop ho ignoruje, proto verze formátu zůstává 1.
+  function sestavExport(osoba, zaznamy, ted) {
+    return {
+      format: "vykaz-mobil",
+      verze: 1,
+      vytvoreno: isoSOffsetem(ted),
+      osoba: { jmeno: String(osoba.jmeno).trim(), prijmeni: String(osoba.prijmeni).trim() },
+      zaznamy: zaznamy.slice().sort((a, b) => (a.datum + (a.od || "")).localeCompare(b.datum + (b.od || ""))).map(z => ({
+        id: z.id,
+        datum: z.datum,
+        od: z.od || "",
+        do: z.do || "",
+        prestavka: z.typ === "prace" ? (+z.prestavka || 0) : 0,
+        typ: z.typ,
+        projekt: z.projekt || "",
+        spz: normalizujSpz(z.spz),
+        km: (z.km === null || z.km === undefined || z.km === "") ? null : +z.km,
+        popis: z.popis || ""
+      }))
+    };
+  }
+
+  function noveId(zdroj) {
+    let c = null;
+    try { c = zdroj !== undefined ? zdroj : ((typeof crypto !== "undefined") ? crypto : null); } catch (e) { c = null; }
+    try { if (c && typeof c.randomUUID === "function") return c.randomUUID(); } catch (e) { /* nezabezpečený kontext */ }
+    const b = new Uint8Array(16);
+    let nahodne = false;
+    try { if (c && typeof c.getRandomValues === "function") { c.getRandomValues(b); nahodne = true; } } catch (e) { /* nic */ }
+    if (!nahodne) for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    const h = Array.prototype.map.call(b, x => (x + 256).toString(16).slice(1)).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+
+  // ---- cloud (Google Apps Script) ----
+  const MAX_FRONTA = 10;          // starší exporty jsou úplné snímky, nejstarší se při přetečení zahodí
+  const MAX_JSON_CLOUD = 900000;  // server přijímá nejvýše 1 MB
+
+  // Adresa webové aplikace: https, nebo http jen pro localhost (testy).
+  function platnaCloudUrl(u) {
+    u = String(u || "").trim();
+    return /^https:\/\/[^\s\/?#]+[^\s]*$/.test(u) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/[^\s]*)?$/.test(u);
+  }
+
+  // "#cloud=<adresa>&klic=<klíč>" -> {url, klic} nebo null. Hodnoty mohou být kódované (%26 apod.).
+  function parsujHashCloudu(hash) {
+    let p;
+    try { p = new URLSearchParams(String(hash || "").replace(/^#/, "")); } catch (e) { return null; }
+    const url = (p.get("cloud") || "").trim(), klic = (p.get("klic") || "").trim();
+    if (!platnaCloudUrl(url) || !klic) return null;
+    return { url: url, klic: klic };
+  }
+
+  function pridejDoFronty(fronta, polozka) {
+    const nova = (Array.isArray(fronta) ? fronta : []).concat([polozka]);
+    return nova.length > MAX_FRONTA ? nova.slice(nova.length - MAX_FRONTA) : nova;
+  }
+  function odeberZFronty(fronta, id) { return (Array.isArray(fronta) ? fronta : []).filter(p => p.id !== id); }
+
+  // Odpověď serveru jako text -> {ok:true, data} nebo {ok:false, chyba}. HTML a prázdná odpověď = chyba Googlu.
+  function zpracujOdpoved(text) {
+    const CH = "Google vrátil chybu místo odpovědi, zkontrolujte adresu a nasazení";
+    let d;
+    try { d = JSON.parse(String(text || "").trim()); } catch (e) { return { ok: false, chyba: CH }; }
+    if (!d || typeof d !== "object" || typeof d.ok !== "boolean") return { ok: false, chyba: CH };
+    if (!d.ok) return { ok: false, chyba: typeof d.chyba === "string" && d.chyba ? d.chyba : "Server odmítl požadavek" };
+    return { ok: true, data: d };
+  }
+
+  // Správný tvar podle počtu: 1 záznam, 2 záznamy, 5 záznamů.
+  function pocetZaznamu(n) {
+    return n + " " + (n === 1 ? "záznam" : (n >= 2 && n <= 4 ? "záznamy" : "záznamů"));
+  }
+
+  return { TYPY, TYPY_NAZEV, MESICE, VYCHOZI_PRESTAVKA, MAX_SPZ, MAX_FRONTA, MAX_JSON_CLOUD, parseCas, formatHodin, platneDatum, datumIso, denTydne,
+    minutyZaznamu, minutyDne, zaznamyMesice, souhrnMesice, normalizujSpz, validujZaznam, slug, nazevSouboru, sestavExport, noveId,
+    platnaCloudUrl, parsujHashCloudu, pridejDoFronty, odeberZFronty, zpracujOdpoved, pocetZaznamu };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Logika;
+// ==== /LOGIKA ====
+
+// ==== SAMOTEST ====
+const UKAZKA = {
+  osoba: { jmeno: "Milan", prijmeni: "Novák" },
+  zaznamy: [
+    { id: "11111111-1111-4111-8111-111111111111", datum: "2026-05-04", od: "07:30", do: "16:00", prestavka: 30, typ: "prace", projekt: "BENZ", spz: "1AB 2345", km: 12, popis: "Servis výtahu" },
+    { id: "22222222-2222-4222-8222-222222222222", datum: "2026-05-05", od: "08:00", do: "12:00", prestavka: 0, typ: "prace", projekt: "Komodity", spz: "", km: null, popis: "" },
+    { id: "33333333-3333-4333-8333-333333333333", datum: "2026-05-06", od: "", do: "", prestavka: 0, typ: "dovolena", projekt: "", spz: "", km: null, popis: "" }
+  ]
+};
+
+function selfTest() {
+  const L = Logika, chyby = [];
+  function rovno(a, b, n) { if (JSON.stringify(a) !== JSON.stringify(b)) chyby.push(n + ": očekáváno " + JSON.stringify(b) + ", je " + JSON.stringify(a)); }
+  rovno(L.minutyZaznamu({ typ: "prace", od: "07:30", do: "16:00", prestavka: 30 }), 480, "hodiny 7:30-16:00 s přestávkou 30");
+  rovno(L.minutyZaznamu({ typ: "dovolena" }), 480, "dovolená");
+  rovno(L.minutyZaznamu({ typ: "svatek" }), 0, "svátek");
+  rovno(L.formatHodin(480), "8:00", "formát 8:00");
+  rovno(L.formatHodin(95), "1:35", "formát 1:35");
+  const s = L.souhrnMesice(UKAZKA.zaznamy, 2026, 5);
+  rovno([s.hodiny, s.km, s.dnu], ["20:00", 12, 3], "měsíční souhrn");
+  rovno(L.souhrnMesice(UKAZKA.zaznamy, 2026, 6).hodiny, "0:00", "prázdný měsíc");
+  rovno(L.minutyDne([{ typ: "prace", od: "07:00", do: "10:00", prestavka: 0 }, { typ: "prace", od: "10:00", do: "16:30", prestavka: 30 }]), 540, "den s více záznamy jako desktop");
+  const ok = { datum: "2026-05-04", typ: "prace", od: "07:30", do: "16:00", prestavka: 30, km: 5, projekt: "", popis: "" };
+  rovno(L.validujZaznam(ok).length, 0, "platný záznam");
+  rovno(L.validujZaznam(Object.assign({}, ok, { od: "25:00" }))[0].pole, "cas", "špatný čas");
+  rovno(L.validujZaznam(Object.assign({}, ok, { do: "07:00" }))[0].pole, "cas", "do před od");
+  rovno(L.validujZaznam(Object.assign({}, ok, { datum: "2026-02-30" }))[0].pole, "datum", "špatné datum");
+  rovno(L.validujZaznam(Object.assign({}, ok, { km: -1 }))[0].pole, "km", "záporné km");
+  rovno(L.validujZaznam(Object.assign({}, ok, { km: 1.5 }))[0].pole, "km", "desetinné km");
+  rovno(L.validujZaznam({ datum: "2026-05-06", typ: "dovolena", od: "", do: "", prestavka: 0, km: null }).length, 0, "dovolená bez času");
+  rovno(L.normalizujSpz("  1ab   2345 "), "1AB 2345", "normalizace SPZ");
+  rovno(L.validujZaznam(Object.assign({}, ok, { spz: "1ab-23/45" })).length, 0, "platná SPZ");
+  rovno(L.validujZaznam(Object.assign({}, ok, { spz: "AB#12" }))[0].pole, "spz", "neplatná SPZ");
+  rovno(L.validujZaznam(Object.assign({}, ok, { spz: "1234567890123456" }))[0].pole, "spz", "dlouhá SPZ");
+  rovno(L.slug("Novák Čech"), "Novak-Cech", "slug");
+  rovno(L.nazevSouboru({ jmeno: "Milan", prijmeni: "Novák" }, new Date(2026, 4, 4)), "zaznamy-Novak-Milan-2026-05-04.json", "název souboru");
+  const ex = L.sestavExport(UKAZKA.osoba, UKAZKA.zaznamy, new Date(2026, 4, 4, 18, 21, 7));
+  rovno([ex.format, ex.verze, ex.osoba.prijmeni, ex.zaznamy.length], ["vykaz-mobil", 1, "Novák", 3], "tvar exportu");
+  rovno(Object.keys(ex.zaznamy[0]), ["id", "datum", "od", "do", "prestavka", "typ", "projekt", "spz", "km", "popis"], "klíče záznamu");
+  rovno(ex.zaznamy[0].spz, "1AB 2345", "SPZ v exportu");
+  rovno(L.sestavExport(UKAZKA.osoba, [{ id: "x", datum: "2026-05-04", od: "07:00", do: "08:00", prestavka: 0, typ: "prace", km: null }], new Date()).zaznamy[0].spz, "", "starý záznam bez SPZ");
+  rovno(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(L.noveId({})), true, "id bez crypto.randomUUID");
+  rovno(L.sestavExport(UKAZKA.osoba, [{ id: "x", datum: "2026-05-04", od: "07:00", do: "08:00", prestavka: 0, typ: "prace", km: null }], new Date()).zaznamy[0].km, null, "export s km null");
+  const id = L.noveId();
+  rovno(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id), true, "tvar UUID v4");
+  rovno(id === L.noveId(), false, "id jsou jedinečná");
+  // cloud
+  rovno(L.parsujHashCloudu("#cloud=https://script.google.com/macros/s/AKfy-1/exec&klic=abc123"), { url: "https://script.google.com/macros/s/AKfy-1/exec", klic: "abc123" }, "hash cloudu");
+  rovno(L.parsujHashCloudu("#cloud=https%3A%2F%2Fx.example%2Fexec&klic=a%26b%2Bc"), { url: "https://x.example/exec", klic: "a&b+c" }, "hash cloudu kódovaný");
+  rovno(L.parsujHashCloudu("#cloud=ftp://x/exec&klic=a"), null, "hash s ftp");
+  rovno(L.parsujHashCloudu("#cloud=https://x.example/exec"), null, "hash bez klíče");
+  rovno(L.parsujHashCloudu("#neco"), null, "hash bez cloudu");
+  rovno(L.parsujHashCloudu(""), null, "prázdný hash");
+  rovno(L.platnaCloudUrl("http://evil.example/exec"), false, "http jen pro localhost");
+  rovno(L.platnaCloudUrl("http://127.0.0.1:8080/exec"), true, "http localhost");
+  let fr = [];
+  for (let i = 0; i < L.MAX_FRONTA + 3; i++) fr = L.pridejDoFronty(fr, { id: "p" + i });
+  rovno([fr.length, fr[0].id], [L.MAX_FRONTA, "p3"], "fronta se omezí na nejnovější");
+  rovno(L.odeberZFronty(fr, "p3").length, L.MAX_FRONTA - 1, "odebrání z fronty");
+  rovno(L.odeberZFronty(null, "x"), [], "odebrání z prázdné fronty");
+  rovno(L.zpracujOdpoved('{"ok":true,"id":"x"}').ok, true, "odpověď ok");
+  rovno(L.zpracujOdpoved('{"ok":false,"chyba":"Neplatný klíč"}'), { ok: false, chyba: "Neplatný klíč" }, "odpověď s chybou");
+  rovno(L.zpracujOdpoved("<html><p>Chyba</p>").ok, false, "HTML místo JSON");
+  rovno(L.zpracujOdpoved("").ok, false, "prázdná odpověď");
+  rovno(L.zpracujOdpoved("[1]").ok, false, "pole místo objektu");
+  rovno([L.pocetZaznamu(1), L.pocetZaznamu(3), L.pocetZaznamu(5), L.pocetZaznamu(0)], ["1 záznam", "3 záznamy", "5 záznamů", "0 záznamů"], "skloňování záznamů");
+  return { chyby: chyby, export: ex };
+}
+// ==== /SAMOTEST ====
+
+// ==== UI ====
+(function () {
+  const L = Logika;
+  const $ = id => document.getElementById(id);
+  let hledani = null;
+  try { hledani = new URLSearchParams(location.search); } catch (e) { hledani = { has: () => false, get: () => null }; }
+  const SELFTEST = hledani.has("selftest");
+  const DEMO = hledani.has("demo");
+  const APP_VERZE = "1.3.0";
+  const KLIC = { osoba: "vykaz.osoba", zaznamy: "vykaz.zaznamy", posledni: "vykaz.posledni", export: "vykaz.export",
+    cloud: "vykaz.cloud", outbox: "vykaz.outbox", cloudPosledni: "vykaz.cloudPosledni" };
+
+  const stav = { osoba: null, zaznamy: [], posledni: {}, export: "", rok: 0, mesic: 0, upravovany: null, ulozisteOk: true, posledniExport: null,
+    cloud: { url: "", klic: "" }, outbox: [], cloudPosledni: "", poznamkaDiag: "" };
+
+  // ----- úložiště (localStorage; při selhání se drží data v paměti) -----
+  const pamet = {};
+  let ls = null;
+  try { ls = window.localStorage; ls.setItem("vykaz.test", "1"); ls.removeItem("vykaz.test"); } catch (e) { ls = null; }
+  stav.ulozisteOk = ls !== null;
+
+  function cti(klic, vychozi) {
+    try {
+      const t = ls ? ls.getItem(klic) : (klic in pamet ? pamet[klic] : null);
+      return t === null || t === undefined ? vychozi : JSON.parse(t);
+    } catch (e) { stav.ulozisteOk = false; return vychozi; }
+  }
+  function pis(klic, hodnota) {
+    if (DEMO || SELFTEST) return;
+    const s = JSON.stringify(hodnota);
+    pamet[klic] = s;
+    try { if (!ls) throw new Error("bez úložiště"); ls.setItem(klic, s); }
+    catch (e) { stav.ulozisteOk = false; varovani(); }
+  }
+  function nactiVse() {
+    stav.osoba = cti(KLIC.osoba, null);
+    stav.zaznamy = cti(KLIC.zaznamy, []);
+    stav.posledni = cti(KLIC.posledni, {});
+    stav.export = cti(KLIC.export, "");
+    if (!Array.isArray(stav.zaznamy)) stav.zaznamy = [];
+    const c = cti(KLIC.cloud, null);
+    stav.cloud = c && typeof c.url === "string" && typeof c.klic === "string" ? { url: c.url, klic: c.klic } : { url: "", klic: "" };
+    const o = cti(KLIC.outbox, []);
+    stav.outbox = Array.isArray(o) ? o.filter(p => p && typeof p.id === "string" && typeof p.json === "string") : [];
+    stav.cloudPosledni = cti(KLIC.cloudPosledni, "");
+    if (typeof stav.cloudPosledni !== "string") stav.cloudPosledni = "";
+  }
+  function varovani() {
+    const v = $("varovani");
+    v.hidden = stav.ulozisteOk;
+    v.textContent = "Data se v tomto prohlížeči neukládají trvale, otevřete stránku v Chrome";
+  }
+
+  let toastCas = null;
+  function toast(text) {
+    const e = $("toast");
+    e.textContent = text; e.hidden = false;
+    clearTimeout(toastCas);
+    toastCas = setTimeout(() => { e.hidden = true; }, 2500);
+  }
+
+  function diagnostika() {
+    let sec = "nelze zjistit";
+    try { if (typeof window.isSecureContext !== "undefined") sec = window.isSecureContext ? "ano" : "ne"; } catch (e) { /* nic */ }
+    let sd = "ne";
+    try {
+      if (typeof navigator.share === "function") sd = typeof navigator.canShare === "function" ? "ano" : "ano (jen text)";
+    } catch (e) { /* nic */ }
+    let sch = "ne";
+    try { if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") sch = "ano"; } catch (e) { /* nic */ }
+    $("diagnostika").textContent = "Diagnostika: verze " + APP_VERZE + ", zabezpečený kontext: " + sec +
+      ", localStorage: " + (stav.ulozisteOk ? "v pořádku" : "nefunguje") + ", sdílení: " + sd + ", schránka: " + sch +
+      ", adresa: " + location.protocol +
+      ", cloud nastaven: " + (cloudNastaven() ? "ano" : "ne") + ", čeká na odeslání: " + stav.outbox.length +
+      (stav.poznamkaDiag ? ", poznámka: " + stav.poznamkaDiag : "");
+  }
+
+  // ----- pohledy -----
+  function ukaz(id) {
+    ["v-uvod", "v-seznam", "v-form", "v-nast", "v-export"].forEach(v => { $(v).hidden = v !== id; });
+    $("b-export").hidden = id !== "v-seznam";
+    $("b-nast").hidden = id === "v-uvod";
+    $("nadpis").textContent = { "v-uvod": "Výkaz práce", "v-seznam": stav.osoba ? stav.osoba.jmeno + " " + stav.osoba.prijmeni : "Výkaz práce",
+      "v-form": stav.upravovany ? "Upravit záznam" : "Nový záznam", "v-nast": "Nastavení", "v-export": "Export" }[id];
+    window.scrollTo(0, 0);
+  }
+
+  const MESIC_TEXT = (r, m) => L.MESICE[m - 1] + " " + r;
+  function formatDatumCz(iso) { const p = iso.split("-"); return +p[2] + "." + +p[1] + "."; }
+
+  function stitek(text, trida) {
+    const t = document.createElement("span");
+    t.className = "stitek" + (trida ? " " + trida : "");
+    t.textContent = text;
+    return t;
+  }
+
+  function vykresliSeznam() {
+    $("m-nazev").textContent = MESIC_TEXT(stav.rok, stav.mesic);
+    const s = L.souhrnMesice(stav.zaznamy, stav.rok, stav.mesic);
+    $("s-hodin").textContent = s.hodiny;
+    $("s-km").textContent = s.km;
+    const sez = $("s-seznam");
+    sez.textContent = "";
+    const z = L.zaznamyMesice(stav.zaznamy, stav.rok, stav.mesic);
+    if (!z.length) {
+      const p = document.createElement("div");
+      p.className = "prazdno";
+      p.textContent = "V tomto měsíci nejsou žádné záznamy. Přidejte je tlačítkem „+ Nový záznam“.";
+      sez.appendChild(p);
+    }
+    z.forEach(e => {
+      const r = document.createElement("div");
+      const dt = L.denTydne(e.datum);
+      r.className = "zaznam" + (dt === "So" || dt === "Ne" ? " vikend" : "");
+      const den = document.createElement("div");
+      den.className = "den";
+      den.textContent = formatDatumCz(e.datum);
+      const sm = document.createElement("small");
+      sm.textContent = dt;
+      den.appendChild(sm);
+      const telo = document.createElement("div");
+      telo.className = "telo";
+      const h1 = document.createElement("div");
+      h1.textContent = e.typ === "prace" ? e.od + " – " + e.do : L.TYPY_NAZEV[e.typ];
+      if (e.projekt) h1.appendChild(stitek(e.projekt));
+      if (e.spz) h1.appendChild(stitek("SPZ " + e.spz, "spz"));
+      if (e.km) h1.appendChild(stitek(e.km + " km"));
+      telo.appendChild(h1);
+      if (e.popis) { const p = document.createElement("div"); p.className = "popis"; p.textContent = e.popis; telo.appendChild(p); }
+      const hod = document.createElement("div");
+      hod.className = "hod";
+      hod.textContent = L.formatHodin(L.minutyZaznamu(e));
+      r.appendChild(den); r.appendChild(telo); r.appendChild(hod);
+      r.addEventListener("click", () => otevriFormular(e));
+      sez.appendChild(r);
+    });
+    const ex = $("s-export");
+    if (stav.export) {
+      const zmenene = stav.zaznamy.some(e => (e.zmeneno || "") > stav.export);
+      ex.textContent = "Naposledy exportováno: " + datumCas(stav.export) + (zmenene ? ". Od té doby jsou novější záznamy, exportujte znovu." : ".");
+    } else {
+      ex.textContent = stav.zaznamy.length ? "Zatím jste nic neexportovali." : "";
+    }
+  }
+
+  function datumCas(iso) {
+    try { return new Date(iso).toLocaleString("cs-CZ"); } catch (e) { return String(iso); }
+  }
+
+  function posunMesic(d) {
+    let m = stav.mesic + d, r = stav.rok;
+    if (m < 1) { m = 12; r--; } else if (m > 12) { m = 1; r++; }
+    stav.mesic = m; stav.rok = r;
+    vykresliSeznam();
+  }
+
+  // ----- formulář -----
+  const POLE_CHYB = ["datum", "cas", "prestavka", "projekt", "spz", "km", "popis"];
+  function vymazChyby() { POLE_CHYB.forEach(p => { $("e-" + p).textContent = ""; }); }
+
+  function nastavTyp() {
+    const prace = $("f-typ").value === "prace";
+    $("f-casy").hidden = !prace;
+    if (!prace) { $("f-od").value = ""; $("f-do").value = ""; $("f-prestavka").value = "0"; }
+    else if ($("f-prestavka").value === "" || ($("f-od").value === "" && $("f-do").value === "" && $("f-prestavka").value === "0")) {
+      $("f-od").value = $("f-od").value || stav.posledni.od || "";
+      $("f-do").value = $("f-do").value || stav.posledni.do || "";
+      $("f-prestavka").value = stav.posledni.prestavka !== undefined ? stav.posledni.prestavka : L.VYCHOZI_PRESTAVKA;
+    }
+  }
+
+  function naplnProjekty() {
+    const dl = $("projekty");
+    dl.textContent = "";
+    Array.from(new Set(stav.zaznamy.map(e => e.projekt).filter(Boolean))).sort().forEach(p => {
+      const o = document.createElement("option"); o.value = p; dl.appendChild(o);
+    });
+  }
+
+  // Nabídka naposledy použitých SPZ (nejnovější první, nejvýše 8). Do nového záznamu se SPZ nepředvyplňuje,
+  // protože každá oprava je jiné auto.
+  function naplnSpz() {
+    const dl = $("spzky");
+    dl.textContent = "";
+    const videne = {}, seznam = [];
+    stav.zaznamy.slice().sort((a, b) => String(b.zmeneno || b.datum).localeCompare(String(a.zmeneno || a.datum))).forEach(e => {
+      const s = L.normalizujSpz(e.spz);
+      if (s && !videne[s] && seznam.length < 8) { videne[s] = true; seznam.push(s); }
+    });
+    seznam.forEach(s => { const o = document.createElement("option"); o.value = s; dl.appendChild(o); });
+  }
+
+  function otevriFormular(zaznam) {
+    stav.upravovany = zaznam || null;
+    vymazChyby();
+    naplnProjekty();
+    naplnSpz();
+    const p = stav.posledni;
+    if (zaznam) {
+      $("f-datum").value = zaznam.datum;
+      $("f-typ").value = zaznam.typ;
+      $("f-od").value = zaznam.od || "";
+      $("f-do").value = zaznam.do || "";
+      $("f-prestavka").value = zaznam.prestavka;
+      $("f-projekt").value = zaznam.projekt || "";
+      $("f-spz").value = zaznam.spz || "";
+      $("f-km").value = zaznam.km === null || zaznam.km === undefined ? "" : zaznam.km;
+      $("f-popis").value = zaznam.popis || "";
+      $("f-casy").hidden = zaznam.typ !== "prace";
+    } else {
+      $("f-datum").value = p.datum || L.datumIso(new Date());
+      $("f-typ").value = p.typ || "prace";
+      $("f-od").value = p.typ && p.typ !== "prace" ? "" : (p.od || "");
+      $("f-do").value = p.typ && p.typ !== "prace" ? "" : (p.do || "");
+      $("f-prestavka").value = p.prestavka !== undefined ? p.prestavka : L.VYCHOZI_PRESTAVKA;
+      $("f-projekt").value = p.projekt || "";
+      $("f-spz").value = "";
+      $("f-km").value = "";
+      $("f-popis").value = "";
+      $("f-casy").hidden = $("f-typ").value !== "prace";
+      if (!p.datum) $("f-datum").value = L.datumIso(new Date());
+    }
+    $("f-smaz").hidden = !zaznam;
+    ukaz("v-form");
+  }
+
+  function zFormulare() {
+    const typ = $("f-typ").value, prace = typ === "prace";
+    const km = $("f-km").value.trim(), pr = $("f-prestavka").value.trim();
+    return {
+      datum: $("f-datum").value,
+      od: prace ? $("f-od").value : "",
+      do: prace ? $("f-do").value : "",
+      prestavka: prace ? (pr === "" ? NaN : Number(pr)) : 0,
+      typ: typ,
+      projekt: $("f-projekt").value.trim(),
+      spz: L.normalizujSpz($("f-spz").value),
+      km: km === "" ? null : Number(km),
+      popis: $("f-popis").value.trim()
+    };
+  }
+
+  function ulozZaznam(dalsi) {
+    try { ulozZaznamBezpecne(dalsi); }
+    catch (e) { window.ukazChybu("záznam se nepodařilo uložit: " + (e && e.message ? e.message : e)); }
+  }
+
+  function ulozZaznamBezpecne(dalsi) {
+    vymazChyby();
+    const z = zFormulare();
+    const ch = L.validujZaznam(z);
+    if (ch.length) {
+      ch.forEach(c => { const el = $("e-" + c.pole); if (el && !el.textContent) el.textContent = c.text; });
+      return;
+    }
+    const ted = new Date().toISOString();
+    if (stav.upravovany) {
+      Object.assign(stav.upravovany, z, { zmeneno: ted });
+    } else {
+      stav.zaznamy.push(Object.assign({ id: L.noveId(), zmeneno: ted }, z));
+    }
+    stav.posledni = { datum: z.datum, typ: z.typ, od: z.od, do: z.do, prestavka: z.typ === "prace" ? z.prestavka : (stav.posledni.prestavka !== undefined ? stav.posledni.prestavka : L.VYCHOZI_PRESTAVKA), projekt: z.projekt };
+    pis(KLIC.zaznamy, stav.zaznamy);
+    pis(KLIC.posledni, stav.posledni);
+    const p = z.datum.split("-");
+    stav.rok = +p[0]; stav.mesic = +p[1];
+    if (dalsi) { otevriFormular(null); } else { vykresliSeznam(); ukaz("v-seznam"); }
+    toast("Záznam uložen");
+  }
+
+  function smazZaznam() {
+    if (!stav.upravovany || !confirm("Opravdu smazat tento záznam?")) return;
+    stav.zaznamy = stav.zaznamy.filter(e => e !== stav.upravovany);
+    pis(KLIC.zaznamy, stav.zaznamy);
+    stav.upravovany = null;
+    vykresliSeznam();
+    ukaz("v-seznam");
+    toast("Záznam smazán");
+  }
+
+  // ----- osoba a nastavení -----
+  function ulozOsobu(jm, pr, chybaEl, hotovo) {
+    const j = jm.value.trim(), p = pr.value.trim();
+    if (!j || !p) { chybaEl.textContent = "Vyplňte jméno i příjmení."; return; }
+    chybaEl.textContent = "";
+    stav.osoba = { jmeno: j, prijmeni: p };
+    pis(KLIC.osoba, stav.osoba);
+    hotovo();
+  }
+
+  function otevriNastaveni() {
+    $("n-jmeno").value = stav.osoba ? stav.osoba.jmeno : "";
+    $("n-prijmeni").value = stav.osoba ? stav.osoba.prijmeni : "";
+    $("n-chyba").textContent = "";
+    $("n-info").textContent = "Verze aplikace " + APP_VERZE + " (formát exportu 1). Záznamů v telefonu: " + stav.zaznamy.length + ". Offline režim (service worker): " + stavSw + ".";
+    $("c-url").value = stav.cloud.url;
+    $("c-klic").value = "";
+    $("c-klic").placeholder = stav.cloud.klic ? "uložen, nechte prázdné pro ponechání" : "";
+    $("c-chyba").textContent = "";
+    hlasCloud("", false);
+    obnovCloudUi();
+    ukaz("v-nast");
+  }
+
+  // ----- cloud (Google Apps Script) -----
+  // Jen POST s Content-Type text/plain (bez předběžného požadavku CORS). Google odpoví přesměrováním 302,
+  // které prohlížeč u fetch následuje sám. Service worker požadavky na jiný server nezachytává.
+  const LIMIT_CLOUD_MS = 20000;
+  let bezi = null;
+
+  function cloudNastaven() { return !!(stav.cloud && stav.cloud.url && stav.cloud.klic); }
+
+  function chybaCloud(text) { const e = new Error(text); e.cloud = true; return e; }
+
+  function popisChyby(e) {
+    if (e && e.cloud) return e.message;
+    if (e && e.name === "AbortError") return "Server neodpověděl včas";
+    return "Nelze se připojit (zkontrolujte internet a adresu)";
+  }
+
+  function cloudPost(akce, pole, cfg) {
+    const c = cfg || stav.cloud;
+    if (!c.url || !c.klic) return Promise.reject(chybaCloud("Cloud není nastaven"));
+    let ctl = null;
+    try { ctl = typeof AbortController === "function" ? new AbortController() : null; } catch (e) { ctl = null; }
+    const casovac = setTimeout(() => { if (ctl) ctl.abort(); }, LIMIT_CLOUD_MS);
+    const telo = JSON.stringify(Object.assign({ akce: akce, klic: c.klic }, pole || {}));
+    return fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: telo,
+      redirect: "follow", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+      .then(r => r.text())
+      .then(text => {
+        clearTimeout(casovac);
+        const o = L.zpracujOdpoved(text);
+        if (!o.ok) throw chybaCloud(o.chyba);
+        return o.data;
+      }, e => { clearTimeout(casovac); throw chybaCloud(popisChyby(e)); })
+      .catch(e => { throw e && e.cloud ? e : chybaCloud(popisChyby(e)); });
+  }
+
+  // Odešle frontu po jedné položce od nejstarší, zastaví se při první chybě a odstraní jen odeslané.
+  // Souběžné volání počká na běžící odesílání.
+  function odesliFrontu() {
+    if (bezi) return bezi.then(() => odesliFrontu());
+    if (!cloudNastaven() || !stav.outbox.length) return Promise.resolve({ ok: cloudNastaven(), odeslano: 0, chyba: cloudNastaven() ? "" : "Cloud není nastaven" });
+    let odeslano = 0;
+    const krok = () => {
+      if (!stav.outbox.length) return Promise.resolve();
+      const p = stav.outbox[0];
+      return cloudPost("nahrat", { data: JSON.parse(p.json) }).then(() => {
+        stav.outbox = L.odeberZFronty(stav.outbox, p.id);
+        stav.cloudPosledni = new Date().toISOString();
+        pis(KLIC.outbox, stav.outbox);
+        pis(KLIC.cloudPosledni, stav.cloudPosledni);
+        odeslano++;
+        return krok();
+      }, e => { p.pokusy = (p.pokusy || 0) + 1; pis(KLIC.outbox, stav.outbox); throw e; });
+    };
+    bezi = krok().then(() => ({ ok: true, odeslano: odeslano, chyba: "" }), e => ({ ok: false, odeslano: odeslano, chyba: e.message }))
+      .then(r => { bezi = null; obnovCloudUi(); return r; });
+    obnovCloudUi();
+    return bezi;
+  }
+
+  function hlasCloud(text, zle) {
+    const e = $("c-vysledek");
+    e.textContent = text;
+    e.className = text ? (zle ? "zle" : "ok") : "info";
+  }
+
+  function obnovCloudUi() {
+    const n = stav.outbox.length;
+    const posledni = stav.cloudPosledni ? "Poslední úspěšné odeslání: " + datumCas(stav.cloudPosledni) + "." : "Zatím nic odesláno nebylo.";
+    $("c-stav").textContent = (cloudNastaven() ? "Cloud je nastaven. " : "Cloud není nastaven. ") + posledni +
+      (n ? " Čeká na odeslání: " + n + "." : "");
+    $("x-cloud-info").textContent = cloudNastaven() || stav.cloudPosledni ? posledni + (n ? " Čeká na odeslání: " + n + "." : "") : "";
+    ["c-odeslat", "x-odeslat"].forEach(id => {
+      const b = $(id);
+      b.hidden = !n || !cloudNastaven();
+      b.disabled = !!bezi;
+      b.textContent = "Odeslat čekající (" + n + ")";
+    });
+  }
+
+  function ulozCloud() {
+    const url = $("c-url").value.trim(), klic = $("c-klic").value.trim() || stav.cloud.klic;
+    if (!L.platnaCloudUrl(url)) { $("c-chyba").textContent = "Zadejte adresu webové aplikace začínající https://"; return; }
+    if (!klic) { $("c-chyba").textContent = "Zadejte klíč."; return; }
+    $("c-chyba").textContent = "";
+    stav.cloud = { url: url, klic: klic };
+    pis(KLIC.cloud, stav.cloud);
+    $("c-klic").value = "";
+    $("c-klic").placeholder = "uložen, nechte prázdné pro ponechání";
+    hlasCloud("Nastavení cloudu uloženo.", false);
+    obnovCloudUi(); diagnostika();
+  }
+
+  function testCloud() {
+    const url = $("c-url").value.trim(), klic = $("c-klic").value.trim() || stav.cloud.klic;
+    if (!L.platnaCloudUrl(url) || !klic) { $("c-chyba").textContent = "Vyplňte adresu (https://…) i klíč."; return; }
+    $("c-chyba").textContent = "";
+    hlasCloud("Zkouším spojení…", false);
+    cloudPost("seznam", {}, { url: url, klic: klic }).then(
+      () => hlasCloud("Spojení funguje.", false),
+      e => hlasCloud("Spojení selhalo: " + e.message, true));
+  }
+
+  function smazCloud() {
+    if (!confirm("Smazat nastavení cloudu z tohoto telefonu? Čekající odeslání zůstanou v telefonu.")) return;
+    stav.cloud = { url: "", klic: "" };
+    pis(KLIC.cloud, stav.cloud);
+    $("c-url").value = ""; $("c-klic").value = ""; $("c-klic").placeholder = "";
+    hlasCloud("Nastavení cloudu smazáno.", false);
+    obnovCloudUi(); diagnostika();
+  }
+
+  // Rozdělí výsledek odesílání pro uživatele; x-stav je jen ve výsledku exportu.
+  function ukazVysledekOdeslani(r, polozkaId, pocet) {
+    const x = $("x-stav");
+    const ceka = stav.outbox.length;
+    const zustala = polozkaId ? stav.outbox.some(p => p.id === polozkaId) : ceka > 0;
+    if (r.ok && !zustala) {
+      x.className = "ok";
+      x.textContent = "Odesláno do cloudu" + (pocet !== undefined ? ", " + L.pocetZaznamu(pocet) : "") + ".";
+      oznacExport();
+      hlasCloud("Odesláno do cloudu.", false);
+    } else {
+      x.className = "zle";
+      x.textContent = "Odeslání do cloudu se nepodařilo (" + (r.chyba || "neznámá chyba") + "). Export je uložen ve frontě (čeká: " + ceka +
+        "), odešle se při příštím připojení nebo tlačítkem „Odeslat čekající“. Níže jsou záložní možnosti.";
+      hlasCloud("Odeslání se nepodařilo: " + (r.chyba || "neznámá chyba"), true);
+    }
+    obnovCloudUi();
+  }
+
+  function rucneOdeslat(vExportu) {
+    odesliFrontu().then(r => {
+      if (vExportu) ukazVysledekOdeslani(r, null, undefined);
+      else if (r.ok) { hlasCloud("Odesláno do cloudu (" + r.odeslano + ").", false); toast("Odesláno do cloudu"); }
+      else hlasCloud("Odeslání se nepodařilo: " + r.chyba, true);
+    });
+  }
+
+  // Odkaz #cloud=<adresa>&klic=<klíč>: uloží nastavení a odstraní hash z adresního řádku.
+  function zpracujHash() {
+    let h = "";
+    try { h = location.hash || ""; } catch (e) { h = ""; }
+    if (h.length < 2 || !/(^|[#&])(cloud|klic)=/.test(h)) return;
+    const c = L.parsujHashCloudu(h);
+    if (c) { stav.cloud = c; pis(KLIC.cloud, c); }
+    try { history.replaceState(null, "", location.pathname + location.search); }
+    catch (e) { stav.poznamkaDiag = "adresu s klíčem se nepodařilo skrýt"; }
+    toast(c ? "Cloud nastaven z odkazu" : "Odkaz s nastavením cloudu je neplatný");
+  }
+
+  function smazVse() {
+    if (!confirm("Opravdu smazat všechny záznamy, jméno, nastavení cloudu i čekající odeslání z tohoto telefonu? Nejdřív je doporučeno exportovat.")) return;
+    if (!confirm("Poslední potvrzení: data nelze obnovit. Smazat?")) return;
+    try { Object.keys(KLIC).forEach(k => { delete pamet[KLIC[k]]; if (ls) ls.removeItem(KLIC[k]); }); } catch (e) { /* nic */ }
+    stav.osoba = null; stav.zaznamy = []; stav.posledni = {}; stav.export = "";
+    stav.cloud = { url: "", klic: "" }; stav.outbox = []; stav.cloudPosledni = "";
+    obnovCloudUi(); diagnostika();
+    ukaz("v-uvod");
+  }
+
+  // ----- export -----
+  // Soubor se na telefonu nemusí vytvořit (náhled v Teams/OneDrive, blokované stahování), proto se výsledek
+  // vždy ukáže na stránce: text JSON, kopírování do schránky, e-mail a odkaz ke stažení.
+  const MAX_MAIL = 20000;
+  function hlasVysledek(text, zle) {
+    const e = $("x-vysledek");
+    e.textContent = text;
+    e.className = zle ? "zle" : "info";
+  }
+  function chybaText(e) { return (e && (e.name ? e.name + ": " : "") + (e.message || "")) || String(e); }
+
+  function vytvorSoubor(json, nazev) {
+    try { return new File([json], nazev, { type: "application/json" }); } catch (e) { return null; }
+  }
+  function oznacExport() {
+    if (!stav.posledniExport) return;
+    stav.export = stav.posledniExport.cas;
+    pis(KLIC.export, stav.export);
+  }
+
+  function stahni(ex) {
+    let url = null;
+    try {
+      url = URL.createObjectURL(new Blob([ex.json], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = ex.nazev;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* nic */ } }, 60000);
+      hlasVysledek("Pokus o stažení souboru " + ex.nazev + " byl spuštěn (v Chrome najdete soubor v Soubory > Stažené). Pokud se nic nestalo, použijte „Kopírovat do schránky“ nebo odkaz „Stáhnout soubor“.", false);
+    } catch (e) {
+      hlasVysledek("Stažení souboru selhalo (" + chybaText(e) + "). Použijte „Kopírovat do schránky“ nebo odkaz „Stáhnout soubor“.", true);
+    }
+  }
+
+  // Volá se přímo v obsluze kliknutí (bez await před sdílením), jinak Android sdílení odmítne.
+  function pokusSoubor() {
+    const ex = stav.posledniExport;
+    if (!ex) return;
+    const soubor = vytvorSoubor(ex.json, ex.nazev);
+    let umi = false;
+    try { umi = !!(soubor && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [soubor] })); } catch (e) { umi = false; }
+    if (!umi) { stahni(ex); return; }
+    try {
+      navigator.share({ files: [soubor], title: "Výkaz práce" }).then(() => {
+        oznacExport();
+        hlasVysledek("Sdílení souboru " + ex.nazev + " dokončeno.", false);
+      }).catch(err => {
+        if (err && err.name === "AbortError") hlasVysledek("Sdílení bylo zrušeno. Data jsou stále v poli výše, můžete je zkopírovat.", false);
+        else hlasVysledek("Sdílení souboru selhalo (" + chybaText(err) + "). Použijte „Kopírovat do schránky“ nebo odkaz „Stáhnout soubor“.", true);
+      });
+    } catch (e) {
+      hlasVysledek("Sdílení souboru selhalo (" + chybaText(e) + "). Použijte „Kopírovat do schránky“.", true);
+    }
+  }
+
+  function sdilejText() {
+    const ex = stav.posledniExport;
+    if (!ex) return;
+    try {
+      navigator.share({ title: ex.nazev, text: ex.json }).then(() => {
+        oznacExport(); hlasVysledek("Text byl odeslán ke sdílení.", false);
+      }).catch(err => {
+        if (err && err.name === "AbortError") hlasVysledek("Sdílení bylo zrušeno.", false);
+        else hlasVysledek("Sdílení textu selhalo (" + chybaText(err) + ").", true);
+      });
+    } catch (e) { hlasVysledek("Sdílení textu selhalo (" + chybaText(e) + ").", true); }
+  }
+
+  function kopiruj() {
+    const ex = stav.posledniExport;
+    if (!ex) return;
+    const ok = () => { oznacExport(); hlasVysledek("Zkopírováno do schránky. Vložte text do e-mailu nebo zprávy.", false); };
+    const zaloha = () => {
+      try {
+        const ta = $("x-json");
+        ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        if (document.execCommand("copy")) ok();
+        else hlasVysledek("Kopírování se nepodařilo. Text v poli označte dlouhým stisknutím a zkopírujte ručně.", true);
+      } catch (e) {
+        hlasVysledek("Kopírování se nepodařilo (" + chybaText(e) + "). Text v poli označte dlouhým stisknutím a zkopírujte ručně.", true);
+      }
+    };
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(ex.json).then(ok).catch(zaloha);
+        return;
+      }
+    } catch (e) { /* použije se záloha */ }
+    zaloha();
+  }
+
+  function exportuj() {
+    try {
+      const x = $("x-stav");
+      if (!stav.osoba || !stav.zaznamy.length) {
+        stav.posledniExport = null;
+        x.className = "zle";
+        x.textContent = "Nejsou žádné záznamy k exportu. Nejdřív přidejte záznam.";
+        $("x-obsah").hidden = true;
+        ukaz("v-export");
+        return;
+      }
+      const ted = new Date();
+      const json = JSON.stringify(L.sestavExport(stav.osoba, stav.zaznamy, ted), null, 2);
+      const nazev = L.nazevSouboru(stav.osoba, ted);
+      stav.posledniExport = { json: json, nazev: nazev, pocet: stav.zaznamy.length, cas: ted.toISOString() };
+      const doCloudu = cloudNastaven();
+      x.className = "ok";
+      x.textContent = doCloudu
+        ? "Export připraven: " + nazev + ", " + L.pocetZaznamu(stav.zaznamy.length) + ". Odesílám do cloudu…"
+        : "Export připraven: " + nazev + ", " + stav.zaznamy.length + " záznamů. Soubor se nemusí stáhnout sám: použijte „Kopírovat do schránky“, e-mail nebo odkaz níže.";
+      $("x-obsah").hidden = false;
+      $("x-json").value = json;
+      hlasVysledek("", false);
+      $("x-text").hidden = typeof navigator.share !== "function";
+      const zkraceno = json.length > MAX_MAIL;
+      const telo = zkraceno ? json.slice(0, MAX_MAIL) + "\n\n[ZKRÁCENO: export je příliš dlouhý pro e-mail. Použijte „Kopírovat do schránky“ a vložte celý text.]" : json;
+      $("x-mail").href = "mailto:?subject=" + encodeURIComponent("Výkaz práce " + nazev) + "&body=" + encodeURIComponent(telo);
+      $("x-mail-pozn").textContent = zkraceno ? "Pozor: export je dlouhý, v e-mailu bude zkrácený. Pro úplná data použijte „Kopírovat do schránky“ nebo soubor." : "";
+      const o = $("x-odkaz");
+      o.href = "data:application/json;charset=utf-8," + encodeURIComponent(json);
+      o.setAttribute("download", nazev);
+      o.textContent = "Stáhnout soubor " + nazev;
+      $("x-zaloha").hidden = !doCloudu;
+      obnovCloudUi();
+      ukaz("v-export");
+      if (!doCloudu) { pokusSoubor(); return; }
+      if (json.length > L.MAX_JSON_CLOUD) {
+        x.className = "zle";
+        x.textContent = "Export je příliš velký pro odeslání do cloudu. Použijte záložní možnosti níže (soubor, schránka, e-mail).";
+        return;
+      }
+      // Nejdřív do fronty (aby se nic neztratilo při zavření stránky), pak odeslání.
+      const polozka = { id: L.noveId(), nazev: nazev, json: json, vytvoreno: ted.toISOString(), pokusy: 0 };
+      stav.outbox = L.pridejDoFronty(stav.outbox, polozka);
+      pis(KLIC.outbox, stav.outbox);
+      obnovCloudUi();
+      const pocet = stav.zaznamy.length;
+      odesliFrontu().then(r => ukazVysledekOdeslani(r, polozka.id, pocet));
+    } catch (e) {
+      try {
+        const x = $("x-stav");
+        x.className = "zle";
+        x.textContent = "Export se nepodařil: " + chybaText(e);
+        ukaz("v-export");
+      } catch (e2) { /* nic */ }
+      window.ukazChybu("export se nepodařil: " + chybaText(e));
+    }
+  }
+
+  // ----- service worker -----
+  let stavSw = "nedostupný";
+  function registrujSw() {
+    if (!("serviceWorker" in navigator)) { stavSw = "nepodporován"; return Promise.resolve(); }
+    if (location.protocol === "file:") { stavSw = "vypnut (soubor otevřen přímo, bez webové adresy)"; return Promise.resolve(); }
+    return navigator.serviceWorker.register("sw.js").then(r => { stavSw = r.active ? "aktivní" : "registrován"; }).catch(() => { stavSw = "registrace selhala"; });
+  }
+
+  // ----- start -----
+  function pripojUdalosti() {
+    $("u-uloz").addEventListener("click", () => ulozOsobu($("u-jmeno"), $("u-prijmeni"), $("u-chyba"), () => { vykresliSeznam(); ukaz("v-seznam"); }));
+    $("m-pred").addEventListener("click", () => posunMesic(-1));
+    $("m-dal").addEventListener("click", () => posunMesic(1));
+    $("b-novy").addEventListener("click", () => otevriFormular(null));
+    $("b-export").addEventListener("click", exportuj);
+    $("b-nast").addEventListener("click", otevriNastaveni);
+    $("f-typ").addEventListener("change", nastavTyp);
+    $("f-uloz").addEventListener("click", () => ulozZaznam(false));
+    $("f-dalsi").addEventListener("click", () => ulozZaznam(true));
+    $("f-smaz").addEventListener("click", smazZaznam);
+    $("f-zpet").addEventListener("click", () => { vykresliSeznam(); ukaz("v-seznam"); });
+    $("n-uloz").addEventListener("click", () => ulozOsobu($("n-jmeno"), $("n-prijmeni"), $("n-chyba"), () => { vykresliSeznam(); ukaz("v-seznam"); toast("Jméno uloženo"); }));
+    $("n-zpet").addEventListener("click", () => { if (stav.osoba) { vykresliSeznam(); ukaz("v-seznam"); } else ukaz("v-uvod"); });
+    $("n-smaz").addEventListener("click", smazVse);
+    $("x-kopirovat").addEventListener("click", kopiruj);
+    $("x-sdilet").addEventListener("click", pokusSoubor);
+    $("x-text").addEventListener("click", sdilejText);
+    $("x-zpet").addEventListener("click", () => { vykresliSeznam(); ukaz("v-seznam"); });
+    $("chyba-zavri").addEventListener("click", () => { $("chyba-globalni").hidden = true; });
+    $("c-uloz").addEventListener("click", ulozCloud);
+    $("c-test").addEventListener("click", testCloud);
+    $("c-smaz").addEventListener("click", smazCloud);
+    $("c-odeslat").addEventListener("click", () => rucneOdeslat(false));
+    $("x-odeslat").addEventListener("click", () => rucneOdeslat(true));
+    window.addEventListener("online", () => { if (cloudNastaven() && stav.outbox.length) rucneOdeslat(false); });
+  }
+
+  function start() {
+    const dnes = new Date();
+    stav.rok = dnes.getFullYear(); stav.mesic = dnes.getMonth() + 1;
+    pripojUdalosti();
+    if (DEMO) {
+      stav.osoba = UKAZKA.osoba;
+      stav.zaznamy = UKAZKA.zaznamy.map(z => Object.assign({}, z));
+      stav.rok = 2026; stav.mesic = 5;
+    } else {
+      nactiVse();
+      zpracujHash();
+    }
+    varovani();
+    diagnostika();
+    obnovCloudUi();
+    if (stav.osoba) {
+      vykresliSeznam();
+      ukaz("v-seznam");
+      if (hledani.get("pohled") === "formular") otevriFormular(null);
+      else if (hledani.get("pohled") === "nastaveni") otevriNastaveni();
+    } else {
+      ukaz("v-uvod");
+    }
+    if (!DEMO && !SELFTEST && cloudNastaven() && stav.outbox.length) rucneOdeslat(false);
+    registrujSw().then(() => {
+      if (SELFTEST) {
+        const r = selfTest();
+        $("selftest").hidden = false;
+        $("selftest").textContent = (r.chyby.length ? "CHYBA: " + r.chyby.join(" | ") : "OK") + "\nSW: " + stavSw;
+        $("ukazkovy-export").textContent = JSON.stringify(r.export, null, 2);
+        $("ukazkovy-export").hidden = false;
+      }
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+// ==== /UI ====
+</script>
+</body>
+</html>
